@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>吃药打卡</title>
+<style>
+:root{--blue:#3498db;--green:#2ecc71;--red:#e74c3c;--orange:#e67e22;--gray:#8a93a3;--line:#eef1f5;--bg:#f5f6fa}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);font-family:"Microsoft YaHei",sans-serif;color:#333;font-size:14px;padding:12px 12px 28px}
+.page{max-width:560px;margin:0 auto}
+.hidden{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
+.top .t h1{font-size:19px;display:flex;align-items:center;gap:6px}
+.top .t .sub{color:var(--gray);font-size:12px;margin-top:4px;margin-left:2px}
+.iconbtn{width:38px;height:38px;border-radius:50%;border:none;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.07);font-size:17px;line-height:1;color:#555;flex:none}
+
+.progress{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:12px}
+.progress .line{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.progress .line span{color:#666;font-size:13px}
+.progress .line b{font-size:19px;color:var(--green)}
+.bar{height:8px;border-radius:4px;background:#eef1f5;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#27ae60);border-radius:4px;transition:width .3s}
+
+.card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:10px;border-left:4px solid #b9d4ea}
+.card.done{border-left-color:var(--green);background:#f8fdfa}
+.card .head{display:flex;align-items:baseline;justify-content:space-between}
+.card .l{display:flex;align-items:baseline;gap:8px}
+.card .name{font-size:16px;font-weight:700}
+.card .time{color:var(--blue);font-size:12px;font-weight:600}
+.card .state{font-size:12px;color:#b0b7c3}
+.card.done .state{color:var(--green);font-weight:600}
+.meds{border-top:1px dashed var(--line);margin-top:9px;padding-top:8px}
+.meds .m{display:flex;align-items:baseline;padding:3px 0;font-size:13px}
+.meds .m .n{flex:1;color:#444}
+.meds .m .q{width:66px;text-align:center;color:#222}
+.meds .m .d{width:78px;text-align:right;color:var(--gray)}
+.meds .none{color:#bcc3ce;font-size:12.5px;padding:2px 0}
+.act{margin-top:11px}
+.act button{width:100%;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:600;color:#fff;background:var(--blue);cursor:pointer;font-family:inherit}
+.card.done .act button{background:#eef7f1;color:#27ae60;font-weight:400;font-size:13px;padding:10px}
+
+.h3{font-size:13px;color:var(--gray);margin:20px 2px 8px;display:flex;justify-content:space-between}
+.hlist{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05);overflow:hidden}
+.hrow{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line);font-size:13px;color:#666}
+.hrow:last-child{border-bottom:none}
+.hrow.today{font-weight:700;color:#222}
+.hrow .full{color:var(--green);font-weight:600}
+.hrow .part{color:var(--orange)}
+
+.switch-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:8px}
+.switch-row .txt span{font-size:14px}
+.switch-row .txt em{display:block;font-style:normal;color:var(--gray);font-size:12px;margin-top:3px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex:none}
+.warn{background:#fff5e8;color:var(--orange);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;line-height:1.5}
+
+.slot{background:#fff;border-radius:14px;padding:13px 14px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:10px}
+.s-head{display:flex;gap:7px;align-items:center}
+.slot input[type=text],.slot input[type=time]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;background:#fafbfc;color:#333;min-width:0;font-family:inherit}
+.slot .s-name{width:66px;text-align:center;font-weight:700}
+.slot .s-time{flex:1;min-width:0;text-align:center;color:var(--blue);font-weight:600;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:15px;background:#fafbfc;font-family:inherit}
+.slot .del-slot{margin-top:9px;width:100%;padding:8px;border:none;background:none;color:#ccd2dc;font-size:12px;font-family:inherit}
+.med-row{display:flex;gap:6px;margin-top:8px;align-items:center}
+.med-row input{flex:1;font-size:13px;padding:7px 9px}
+.med-row .dx{background:none;border:none;color:#c3c9d3;font-size:17px;padding:0 3px;line-height:1}
+.med-add{margin-top:9px;width:100%;padding:9px;border:1px dashed #cfd6e0;background:none;border-radius:9px;color:var(--blue);font-size:13px;font-family:inherit}
+.addslot{width:100%;padding:13px;border:none;border-radius:12px;background:#fff;color:var(--blue);font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-top:2px;font-family:inherit}
+.tip{color:var(--gray);font-size:12px;line-height:1.7;margin:12px 2px 0}
+/* 版权信息卡 */
+.about-card{margin-top:20px;background:#fff;border-radius:14px;padding:18px 16px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:center}
+.ab-name{font-size:16px;font-weight:700;color:#333}
+.ab-ver{color:var(--blue);font-size:13px;font-weight:600;margin-top:7px}
+.ab-pkg{color:#b3bac6;font-size:11.5px;margin-top:5px;word-break:break-all}
+.ab-meta{margin-top:14px;padding-top:13px;border-top:1px solid var(--line);text-align:left}
+.ab-row{display:flex;font-size:12.5px;line-height:1.85}
+.ab-k{width:46px;flex:none;color:#b3bac6}
+.ab-v{flex:1;color:#5b6270;word-break:break-all}
+.ab-legal{color:#98a1b0;font-size:12px;margin-top:13px;line-height:1.8}
+.ab-note{color:#bcc3ce;font-size:11.5px;line-height:1.7;margin-top:6px}
+
+/* 24 小时时间选择弹层 */
+.sheet{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end}
+.sheet-mask{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.sheet-body{position:relative;width:100%;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 22px;animation:sheetUp .18s ease-out}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-title{text-align:center;font-size:15px;font-weight:700;margin-bottom:12px;color:#333}
+.picker{display:flex;align-items:center;justify-content:center;gap:10px;height:220px}
+.col{width:92px;height:220px;overflow-y:auto;text-align:center;border-radius:12px;background:#f7f9fc;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.col::-webkit-scrollbar{display:none}
+.pitem{padding:10px 0;font-size:17px;color:#98a1b0}
+.pitem.on{color:#3498db;font-weight:700;background:#e9f4fd;border-radius:9px;margin:0 7px}
+.colon{font-size:22px;color:#98a1b0;font-weight:700}
+.sheet-actions{display:flex;gap:10px;margin-top:16px}
+.sheet-actions button{flex:1;padding:13px;border:none;border-radius:12px;font-size:15px;font-family:inherit}
+#sheetCancel{background:#f1f3f7;color:#666}
+#sheetOk{background:#3498db;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ================= 主页 ================= -->
+<div id="pageHome" class="page">
+  <div class="top">
+    <div class="t">
+      <h1>💊 吃药打卡</h1>
+      <div class="sub" id="dateText"></div>
+    </div>
+    <button class="iconbtn" id="toSettings">⚙</button>
+  </div>
+
+  <div class="progress">
+    <div class="line">
+      <span>今日完成</span>
+      <b id="progText">0 / 0</b>
+    </div>
+    <div class="bar"><i id="progBar" style="width:0%"></i></div>
+  </div>
+
+  <div id="cards"></div>
+
+  <div class="h3"><span>最近记录</span><span id="histSum"></span></div>
+  <div class="hlist" id="history"></div>
+</div>
+
+<!-- ================= 设置页 ================= -->
+<div id="pageSettings" class="page hidden">
+  <div class="top">
+    <div class="t">
+      <h1>设置</h1>
+      <div class="sub">提醒时段与药品清单</div>
+    </div>
+    <button class="iconbtn" id="backHome">←</button>
+  </div>
+
+  <div class="switch-row">
+    <div class="txt">
+      <span>到点提醒</span>
+      <em>按下面的时间弹出手机通知</em>
+    </div>
+    <input type="checkbox" id="remindOn">
+  </div>
+
+  <div class="warn hidden" id="permWarn">
+    通知权限还没开，到点不会弹提醒。点这里去开启。
+  </div>
+
+  <div id="slotEditor"></div>
+  <button class="addslot" id="addSlot">+ 添加一个时段</button>
+
+  <div class="tip">
+    · 点时间可以直接改，早/中/晚和任意自定义时间都行<br>
+    · 每个时段填好药品名称、数量、剂量，打卡时会自动带出来<br>
+    · 改动立即生效，不用重启应用
+  </div>
+
+  <div class="about-card">
+    <div class="ab-name">💊 吃药打卡</div>
+    <div class="ab-ver" id="abVer">版本 —</div>
+    <div class="ab-pkg" id="abPkg"></div>
+    <div class="ab-meta">
+      <div class="ab-row"><span class="ab-k">作者</span><span class="ab-v">LYHK555</span></div>
+      <div class="ab-row"><span class="ab-k">邮箱</span><span class="ab-v">lyhk75@gmail.com</span></div>
+      <div class="ab-row"><span class="ab-k">仓库</span><span class="ab-v">github.com/Lyhk555</span></div>
+      <div class="ab-row"><span class="ab-k">许可</span><span class="ab-v">MIT License</span></div>
+    </div>
+    <div class="ab-legal">Copyright © 2026 LYHK555</div>
+    <div class="ab-note">所有记录仅保存在本机，不联网、不上传，不收集任何个人信息</div>
+  </div>
+</div>
+
+<!-- ================= 24 小时时间选择 ================= -->
+<div id="timeSheet" class="sheet hidden">
+  <div class="sheet-mask" id="sheetMask"></div>
+  <div class="sheet-body">
+    <div class="sheet-title">设置提醒时间（24 小时制）</div>
+    <div class="picker">
+      <div class="col" id="hourCol"></div>
+      <span class="colon">:</span>
+      <div class="col" id="minCol"></div>
+    </div>
+    <div class="sheet-actions">
+      <button id="sheetCancel">取消</button>
+      <button id="sheetOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const SKEY = 'daka_slots_v2';
+const RKEY = 'daka_records_v2';
+const EKEY = 'daka_remind_on_v2';
+
+function ymd(d){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+const today = () => ymd(new Date());
+function uid(){ return 's' + Math.random().toString(36).slice(2, 9); }
+
+function defaultSlots(){
+  return [
+    { id: uid(), name: '早', time: '08:00', meds: [{ n: '', q: '', d: '' }] },
+    { id: uid(), name: '中', time: '12:30', meds: [] },
+    { id: uid(), name: '晚', time: '19:00', meds: [] }
+  ];
+}
+
+let S = (function(){
+  try {
+    const a = JSON.parse(localStorage.getItem(SKEY) || 'null');
+    if (Array.isArray(a) && a.length) {
+      a.forEach(s => { if (!s.id) s.id = uid(); if (!Array.isArray(s.meds)) s.meds = []; });
+      return a;
+    }
+  } catch (e) {}
+  return defaultSlots();
+})();
+
+function saveSlots(){ localStorage.setItem(SKEY, JSON.stringify(S)); }
+function loadRec(){
+  try { return JSON.parse(localStorage.getItem(RKEY) || '{}'); } catch (e) { return {}; }
+}
+function saveRec(o){ localStorage.setItem(RKEY, JSON.stringify(o)); }
+function remindOn(){ return localStorage.getItem(EKEY) !== '0'; }
+function setRemindOn(v){ localStorage.setItem(EKEY, v ? '1' : '0'); }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ================= 同步给原生排闹钟 ================= */
+function syncNative(){
+  if (!window.AndroidBridge) return;
+  const arr = S.map(s => ({
+    time: s.time,
+    name: s.name,
+    medsText: (s.meds || []).filter(m => m.n && m.n.trim())
+        .map(m => m.n.trim() + (m.q ? ' ' + m.q : '') + (m.d ? ' ' + m.d : '')).join('；')
+  }));
+  try { AndroidBridge.setReminders(JSON.stringify(arr), remindOn()); } catch (e) {}
+}
+
+function refreshPermWarn(){
+  const el = document.getElementById('permWarn');
+  if (!el) return;
+  let ok = true;
+  try { if (window.AndroidBridge) ok = AndroidBridge.canNotify(); } catch (e) {}
+  el.classList.toggle('hidden', !!ok);
+}
+
+/* ================= 主页 ================= */
+function sortedSlots(){
+  return S.slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+}
+
+function renderHome(){
+  const d = today();
+  const rec = loadRec();
+  const day = rec[d] || {};
+  const slots = sortedSlots();
+
+  const now = new Date();
+  const wd = ['周日','周一','周二','周三','周四','周五','周六'][now.getDay()];
+  document.getElementById('dateText').textContent = d + '　' + wd;
+
+  const doneCount = slots.filter(s => day[s.id]).length;
+  document.getElementById('progText').textContent = doneCount + ' / ' + slots.length;
+  document.getElementById('progBar').style.width =
+      slots.length ? Math.round(doneCount * 100 / slots.length) + '%' : '0%';
+
+  const box = document.getElementById('cards');
+  if (!slots.length) {
+    box.innerHTML = '<div class="card"><div class="meds"><div class="none">还没设置时段，点右上角设置里添加</div></div></div>';
+  } else {
+    box.innerHTML = slots.map(s => {
+      const r = day[s.id];
+      const meds = (s.meds || []).filter(m => m.n && m.n.trim());
+      const medsHtml = meds.length
+        ? meds.map(m => '<div class="m"><span class="n">' + esc(m.n) + '</span>'
+            + '<span class="q">' + esc(m.q) + '</span>'
+            + '<span class="d">' + esc(m.d) + '</span></div>').join('')
+        : '<div class="none">未设置药品，可到设置里补名称、数量、剂量</div>';
+
+      return '<div class="card' + (r ? ' done' : '') + '">'
+        + '<div class="head">'
+          + '<div class="l"><span class="name">' + esc(s.name) + '</span><span class="time">' + esc(s.time) + '</span></div>'
+          + '<span class="state">' + (r ? '已打卡 ' + esc(r.t) : '待打卡') + '</span>'
+        + '</div>'
+        + '<div class="meds">' + medsHtml + '</div>'
+        + '<div class="act"><button data-act="check" data-id="' + s.id + '">'
+          + (r ? '撤销打卡' : '打卡') + '</button></div>'
+      + '</div>';
+    }).join('');
+  }
+
+  renderHistory(rec, slots.length);
+}
+
+function renderHistory(rec, slotTotal){
+  const keys = Object.keys(rec).sort();
+  const box = document.getElementById('history');
+  const sum = document.getElementById('histSum');
+
+  if (!keys.length) {
+    box.innerHTML = '<div class="hrow"><span>还没有记录</span><span>—</span></div>';
+    sum.textContent = '';
+    return;
+  }
+
+  const first = new Date(keys[0] + 'T00:00:00');
+  let days = Math.floor((new Date() - first) / 86400000) + 1;
+  days = Math.min(Math.max(days, 1), 30);
+
+  let fullDays = 0;
+  const rows = [];
+  for (let i = 0; i < days; i++) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() - i);
+    const key = ymd(dt);
+    const day = rec[key] || {};
+    const done = Object.keys(day).length;
+    const total = slotTotal || done;
+    const isFull = total > 0 && done >= total;
+    if (isFull) fullDays++;
+    const label = isFull ? '全部完成 ' + done + '/' + total
+                         : (done ? '完成 ' + done + '/' + total : '未打卡');
+    rows.push('<div class="hrow' + (i === 0 ? ' today' : '') + '">'
+      + '<span>' + key + (i === 0 ? '（今天）' : '') + '</span>'
+      + '<span class="' + (isFull ? 'full' : (done ? 'part' : '')) + '">' + label + '</span>'
+    + '</div>');
+  }
+  box.innerHTML = rows.join('');
+  sum.textContent = '满勤 ' + fullDays + ' 天';
+}
+
+/* 打卡 / 撤销 */
+document.getElementById('cards').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act="check"]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const d = today();
+  const rec = loadRec();
+  if (!rec[d]) rec[d] = {};
+
+  if (rec[d][id]) {
+    delete rec[d][id];
+    if (!Object.keys(rec[d]).length) delete rec[d];
+  } else {
+    const slot = S.find(s => s.id === id);
+    const n = new Date();
+    rec[d][id] = {
+      t: String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'),
+      meds: slot ? (slot.meds || []).filter(m => m.n && m.n.trim()) : []
+    };
+    if (window.AndroidBridge) {
+      try { AndroidBridge.toast('已打卡 · ' + (slot ? slot.name : '') + ' ' + rec[d][id].t); } catch (e2) {}
+    }
+  }
+  saveRec(rec);
+  renderHome();
+});
+
+/* ================= 设置页 ================= */
+function renderSettings(){
+  document.getElementById('remindOn').checked = remindOn();
+
+  const box = document.getElementById('slotEditor');
+  box.innerHTML = S.map((s, i) => {
+    const meds = (s.meds || []).map((m, j) =>
+      '<div class="med-row" data-j="' + j + '">'
+        + '<input type="text" placeholder="药名" value="' + esc(m.n) + '" data-f="n">'
+        + '<input type="text" placeholder="数量" value="' + esc(m.q) + '" data-f="q">'
+        + '<input type="text" placeholder="剂量" value="' + esc(m.d) + '" data-f="d">'
+        + '<button class="dx" data-act="delMed" data-i="' + i + '" data-j="' + j + '">×</button>'
+      + '</div>').join('');
+
+    return '<div class="slot" data-i="' + i + '">'
+      + '<div class="s-head">'
+        + '<input class="s-name" type="text" value="' + esc(s.name) + '" data-f="name" maxlength="6">'
+        + '<button class="s-time" data-act="pickTime" data-i="' + i + '">' + esc(s.time) + '</button>'
+      + '</div>'
+      + meds
+      + '<button class="med-add" data-act="addMed" data-i="' + i + '">+ 加一味药</button>'
+      + '<button class="del-slot" data-act="delSlot" data-i="' + i + '">删除这个时段</button>'
+    + '</div>';
+  }).join('');
+}
+
+/* 输入即保存，不重渲染以免丢焦点 */
+document.getElementById('slotEditor').addEventListener('input', (e) => {
+  const inp = e.target.closest('input');
+  if (!inp) return;
+  const slotEl = inp.closest('.slot');
+  if (!slotEl) return;
+  const i = Number(slotEl.dataset.i);
+  if (!S[i]) return;
+  const f = inp.dataset.f;
+  const rowEl = inp.closest('.med-row');
+  if (rowEl) {
+    const j = Number(rowEl.dataset.j);
+    if (!S[i].meds[j]) S[i].meds[j] = { n: '', q: '', d: '' };
+    S[i].meds[j][f] = inp.value;
+  } else {
+    S[i][f] = inp.value;
+  }
+  saveSlots();
+  syncNative();
+});
+
+document.getElementById('slotEditor').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const i = Number(btn.dataset.i);
+  if (act === 'pickTime') {
+    openTimeSheet(i);
+    return;
+  }
+  if (act === 'addMed') {
+    if (!S[i]) return;
+    S[i].meds = S[i].meds || [];
+    S[i].meds.push({ n: '', q: '', d: '' });
+    saveSlots();
+    renderSettings();
+    syncNative();
+  } else if (act === 'delMed') {
+    const j = Number(btn.dataset.j);
+    if (!S[i] || !S[i].meds) return;
+    S[i].meds.splice(j, 1);
+    saveSlots();
+    renderSettings();
+    syncNative();
+  } else if (act === 'delSlot') {
+    if (!S[i]) return;
+    if (!confirm('删除这个时段「' + (S[i].name || '') + '」？')) return;
+    S.splice(i, 1);
+    saveSlots();
+    renderSettings();
+    syncNative();
+  }
+});
+
+document.getElementById('addSlot').addEventListener('click', () => {
+  S.push({ id: uid(), name: '自定义', time: '21:00', meds: [{ n: '', q: '', d: '' }] });
+  saveSlots();
+  renderSettings();
+  syncNative();
+  if (window.AndroidBridge) { try { AndroidBridge.toast('已添加时段，点时间可修改'); } catch (e) {} }
+});
+
+document.getElementById('remindOn').addEventListener('change', (e) => {
+  setRemindOn(e.target.checked);
+  syncNative();
+  if (window.AndroidBridge) {
+    try { AndroidBridge.toast(e.target.checked ? '到点提醒已开启' : '到点提醒已关闭'); } catch (e2) {}
+  }
+  if (e.target.checked) refreshPermWarn();
+});
+
+document.getElementById('permWarn').addEventListener('click', () => {
+  if (window.AndroidBridge) { try { AndroidBridge.askPermission(); } catch (e) {} }
+  setTimeout(refreshPermWarn, 900);
+});
+
+/* ================= 页面切换 ================= */
+/* ================= 24 小时时间选择器 ================= */
+let editingSlot = -1;
+let pickH = '08', pickM = '00';
+
+function openTimeSheet(i){
+  if (!S[i]) return;
+  editingSlot = i;
+  const p = (S[i].time || '08:00').split(':');
+  pickH = String(p[0] || '08').padStart(2, '0').slice(-2);
+  pickM = String(p[1] || '00').padStart(2, '0').slice(-2);
+  buildPicker();
+  document.getElementById('timeSheet').classList.remove('hidden');
+}
+
+function buildPicker(){
+  const hc = document.getElementById('hourCol');
+  const mc = document.getElementById('minCol');
+  const hours = [], mins = [];
+  for (let h = 0; h < 24; h++) {
+    const v = String(h).padStart(2, '0');
+    hours.push('<div class="pitem' + (v === pickH ? ' on' : '') + '" data-h="' + v + '">' + v + '</div>');
+  }
+  for (let m = 0; m < 60; m++) {
+    const v = String(m).padStart(2, '0');
+    mins.push('<div class="pitem' + (v === pickM ? ' on' : '') + '" data-m="' + v + '">' + v + '</div>');
+  }
+  hc.innerHTML = hours.join('');
+  mc.innerHTML = mins.join('');
+  requestAnimationFrame(() => {
+    const a = hc.querySelector('.on'); if (a) a.scrollIntoView({ block: 'center' });
+    const b = mc.querySelector('.on'); if (b) b.scrollIntoView({ block: 'center' });
+  });
+}
+
+document.getElementById('timeSheet').addEventListener('click', (e) => {
+  if (e.target.closest('.sheet-mask') || e.target.id === 'sheetCancel') {
+    document.getElementById('timeSheet').classList.add('hidden');
+    return;
+  }
+  if (e.target.id === 'sheetOk') {
+    if (editingSlot >= 0 && S[editingSlot]) {
+      S[editingSlot].time = pickH + ':' + pickM;
+      saveSlots();
+      syncNative();
+      renderSettings();
+    }
+    document.getElementById('timeSheet').classList.add('hidden');
+    return;
+  }
+  const item = e.target.closest('.pitem');
+  if (!item) return;
+  if (item.dataset.h !== undefined) {
+    pickH = item.dataset.h;
+    document.querySelectorAll('#hourCol .pitem').forEach(x => x.classList.toggle('on', x === item));
+    item.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } else if (item.dataset.m !== undefined) {
+    pickM = item.dataset.m;
+    document.querySelectorAll('#minCol .pitem').forEach(x => x.classList.toggle('on', x === item));
+    item.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+});
+
+/* 切页时把滚动位置拉回顶部，连发三次防止 WebView 恢复旧位置 */
+function resetScroll(){
+  const toTop = () => window.scrollTo(0, 0);
+  toTop();
+  requestAnimationFrame(toTop);
+  setTimeout(toTop, 40);
+  setTimeout(toTop, 160);
+}
+
+function appShowHome(){
+  document.getElementById('pageSettings').classList.add('hidden');
+  document.getElementById('pageHome').classList.remove('hidden');
+  renderHome();
+  if (window.AndroidBridge) { try { AndroidBridge.setPage('home'); } catch (e) {} }
+  resetScroll();
+}
+
+function appShowSettings(){
+  document.getElementById('pageHome').classList.add('hidden');
+  document.getElementById('pageSettings').classList.remove('hidden');
+  renderSettings();
+  refreshPermWarn();
+  if (window.AndroidBridge) { try { AndroidBridge.setPage('settings'); } catch (e) {} }
+  resetScroll();
+}
+
+document.getElementById('toSettings').addEventListener('click', appShowSettings);
+document.getElementById('backHome').addEventListener('click', appShowHome);
+
+/* ================= 启动 ================= */
+(function fillAbout(){
+  let v = '', c = '', p = '';
+  try {
+    if (window.AndroidBridge) {
+      if (AndroidBridge.getVersion) v = AndroidBridge.getVersion();
+      if (AndroidBridge.getVersionCode) c = AndroidBridge.getVersionCode();
+      if (AndroidBridge.getPkgName) p = AndroidBridge.getPkgName();
+    }
+  } catch (e) {}
+  const ver = document.getElementById('abVer');
+  const pkg = document.getElementById('abPkg');
+  ver.textContent = '版本 ' + (v || '—') + (c ? '（build ' + c + '）' : '');
+  pkg.textContent = p ? '包名 ' + p : '';
+})();
+
+renderHome();
+renderSettings();
+syncNative();
+setTimeout(refreshPermWarn, 500);
+</script>
+</body>
+</html>
